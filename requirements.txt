@@ -1,0 +1,13 @@
+# --- Day 1: core API ---
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic-settings==2.7.0
+python-multipart==0.0.20   # file uploads (used from Day 2)
+
+# --- Testing ---
+pytest==8.3.4
+httpx==0.28.1
+
+# --- Added in later days ---
+# pypdf, sentence-transformers, chromadb  (Day 2-3)
+# anthropic                               (Day 4)
