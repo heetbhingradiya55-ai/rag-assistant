@@ -11,7 +11,7 @@ from fastapi import FastAPI
 from app.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import setup_logging
-from app.routes import documents, health
+from app.routes import documents, health, search
 
 settings = get_settings()
 setup_logging(settings.log_level)
@@ -34,5 +34,6 @@ app = FastAPI(
 register_exception_handlers(app)
 app.include_router(health.router)
 app.include_router(documents.router)
+app.include_router(search.router)
 # Day 4: ask router (POST /ask)
 

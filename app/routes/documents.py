@@ -9,8 +9,9 @@ from pydantic import BaseModel
 
 from app.config import get_settings
 from app.core.exceptions import AppError
-from app.services import document_store
+from app.services import document_store, vector_store
 from app.services.chunking import chunk_pages
+from app.services.embeddings import embed_texts
 from app.services.ingestion import ALLOWED_EXTENSIONS, extract_pages
 
 logger = logging.getLogger(__name__)
@@ -25,6 +26,7 @@ class UploadResponse(BaseModel):
     pages: int
     characters: int
     chunk_count: int
+    indexed_chunks: int
     chunk_size: int
     chunk_overlap: int
     first_chunk_preview: str
@@ -65,6 +67,9 @@ def _process(data: bytes, ext: str, filename: str, doc_id: str) -> dict:
         "chunk_count": len(chunks),
         "chunks": chunks,
     }
+    # Day 3: embed + index first, so a failure here never leaves a half-saved document
+    vectors = embed_texts([c["text"] for c in chunks])
+    doc["indexed_chunks"] = vector_store.index_document(doc, vectors)
     document_store.save_upload(doc_id, ext, data)
     document_store.save_processed(doc)
     return doc
@@ -99,10 +104,11 @@ async def upload_doc(file: UploadFile = File(...)) -> UploadResponse:
 
     return UploadResponse(
         **{k: doc[k] for k in ("doc_id", "filename", "file_type", "size_bytes", "pages", "characters", "chunk_count")},
+        indexed_chunks=doc["indexed_chunks"],
         chunk_size=s.chunk_size,
         chunk_overlap=s.chunk_overlap,
         first_chunk_preview=doc["chunks"][0]["text"][:200],
-        message="Document processed and chunked successfully.",
+        message="Document processed, chunked, embedded and indexed successfully.",
     )
 
 
