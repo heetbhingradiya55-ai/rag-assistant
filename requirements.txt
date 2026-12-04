@@ -4,15 +4,12 @@ uvicorn[standard]==0.34.0
 pydantic-settings==2.7.0
 python-multipart==0.0.20   # file uploads
 pypdf==5.1.0               # PDF text extraction (Day 2)
+httpx==0.28.1              # calls the LLM APIs (Day 4); also used by tests
 
 # --- Testing ---
 pytest==8.3.4
-httpx==0.28.1
 reportlab==4.2.5            # creates sample PDFs for tests
 
 # --- Day 3: embeddings + vector DB ---
 sentence-transformers>=3.3.1   # local embedding model (all-MiniLM-L6-v2)
 chromadb==1.5.9                # persistent vector database
-
-# --- Added in later days ---
-# anthropic                               (Day 4)

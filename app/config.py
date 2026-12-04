@@ -9,7 +9,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 class Settings(BaseSettings):
     app_name: str = "AI Knowledge Assistant"
-    app_version: str = "0.3.0"
+    app_version: str = "0.4.0"
     environment: str = "development"
     log_level: str = "INFO"
 
@@ -26,10 +26,24 @@ class Settings(BaseSettings):
     similarity_threshold: float = 0.30  # min cosine similarity to count as relevant
     collection_name: str = "documents"
 
-    # Used from Day 4 onwards
+    # LLM (Day 4): "gemini" (free tier) or "anthropic"; "fake" is a test-only stand-in
+    llm_provider: str = "gemini"
+    llm_model: str = ""  # empty = sensible default for the chosen provider
+    llm_timeout_seconds: float = 30.0
+    llm_max_output_tokens: int = 1024
+    max_question_chars: int = 1000
+    gemini_api_key: str = ""
     anthropic_api_key: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    @property
+    def resolved_model(self) -> str:
+        if self.llm_model:
+            return self.llm_model
+        return {"gemini": "gemini-3.5-flash-lite", "anthropic": "claude-haiku-5-5"}.get(
+            self.llm_provider, "fake-model"
+        )
 
     @property
     def data_path(self) -> Path:
