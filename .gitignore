@@ -5,5 +5,7 @@ __pycache__/
 .pytest_cache/
 data/uploads/*
 data/chroma/*
+data/processed/*
+!data/processed/.gitkeep
 !data/uploads/.gitkeep
 !data/chroma/.gitkeep

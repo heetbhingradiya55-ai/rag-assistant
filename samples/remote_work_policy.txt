@@ -1,0 +1,19 @@
+NovaTech Remote Work Policy
+
+1. Eligibility
+Employees who have completed their 3-month probation period may work remotely. Roles that require physical presence, such as hardware lab technicians, are not eligible for full remote work.
+
+2. Hybrid Schedule
+The standard hybrid schedule is 3 days in the office and 2 days remote. Team leads decide which days the team is in the office, and anchor days are Tuesday and Thursday. Fully remote arrangements need written approval from the department head.
+
+3. Working Hours
+Remote employees must be available during core hours of 11:00 to 16:00 in their local time zone. Employees are expected to keep their calendar updated and to respond to messages within a reasonable time.
+
+4. Equipment and Allowance
+NovaTech provides a laptop and one monitor. Remote employees receive a one-time home office allowance of 500 USD and a monthly internet reimbursement of up to 40 USD, claimed through the expense portal with a bill.
+
+5. Working From Abroad
+Employees may work from another country for up to 20 days per year with manager approval. Longer stays are not permitted because of tax and legal requirements. A VPN connection is mandatory when working from abroad.
+
+6. Security
+Remote work must follow the IT Security Guidelines. Work must not be done from public Wi-Fi without the company VPN, and screens should not be visible to others in public places.

@@ -2,12 +2,14 @@
 fastapi==0.115.6
 uvicorn[standard]==0.34.0
 pydantic-settings==2.7.0
-python-multipart==0.0.20   # file uploads (used from Day 2)
+python-multipart==0.0.20   # file uploads
+pypdf==5.1.0               # PDF text extraction (Day 2)
 
 # --- Testing ---
 pytest==8.3.4
 httpx==0.28.1
+reportlab==4.2.5            # creates sample PDFs for tests
 
 # --- Added in later days ---
-# pypdf, sentence-transformers, chromadb  (Day 2-3)
+# sentence-transformers, chromadb         (Day 3)
 # anthropic                               (Day 4)
