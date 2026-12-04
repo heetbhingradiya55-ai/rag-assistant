@@ -9,7 +9,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 class Settings(BaseSettings):
     app_name: str = "AI Knowledge Assistant"
-    app_version: str = "0.4.0"
+    app_version: str = "0.5.0"
     environment: str = "development"
     log_level: str = "INFO"
 
@@ -32,10 +32,18 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 30.0
     llm_max_output_tokens: int = 1024
     max_question_chars: int = 1000
+    rate_limit_per_minute: int = 30  # per client IP; 0 turns the limit off
     gemini_api_key: str = ""
     anthropic_api_key: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    @property
+    def llm_configured(self) -> bool:
+        p = self.llm_provider.lower()
+        return p == "fake" or (p == "gemini" and bool(self.gemini_api_key)) or (
+            p == "anthropic" and bool(self.anthropic_api_key)
+        )
 
     @property
     def resolved_model(self) -> str:

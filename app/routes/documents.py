@@ -3,12 +3,13 @@ import hashlib
 import logging
 from pathlib import Path
 
-from fastapi import APIRouter, File, UploadFile
+from fastapi import APIRouter, Depends, File, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 from app.config import get_settings
 from app.core.exceptions import AppError
+from app.core.rate_limit import rate_limit
 from app.services import document_store, vector_store
 from app.services.chunking import chunk_pages
 from app.services.embeddings import embed_texts
@@ -75,7 +76,7 @@ def _process(data: bytes, ext: str, filename: str, doc_id: str) -> dict:
     return doc
 
 
-@router.post("/upload-doc", response_model=UploadResponse)
+@router.post("/upload-doc", response_model=UploadResponse, dependencies=[Depends(rate_limit)])
 async def upload_doc(file: UploadFile = File(...)) -> UploadResponse:
     s = get_settings()
     filename = Path(file.filename or "").name  # strip any path components

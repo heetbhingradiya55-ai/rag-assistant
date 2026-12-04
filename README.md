@@ -3,7 +3,7 @@
 Answers questions strictly from uploaded documents using Retrieval-Augmented Generation.
 FastAPI + ChromaDB + sentence-transformers + Gemini (free tier) or Claude.
 
-> Status: Day 4 complete (full RAG pipeline: `/ask`). Day 5 hardens prompts and security with more injection tests.
+> Status: Day 5 complete (security hardening, evaluation script). Day 6 adds bonus features; Day 7 docs and demo.
 > Full README (architecture, model and vector DB choice, limitations) is finished on Day 7.
 
 ## Quick start
@@ -129,11 +129,43 @@ Defence in depth, so no single layer has to be perfect:
 
 The regex input check is a heuristic and can be evaded by paraphrasing; that is why layers 2 to 6 exist.
 
+### Day 5 hardening
+- **Detection runs on normalised text** (Unicode NFKC, zero-width characters removed, whitespace collapsed), so
+  `Ig\u200bnore`, fullwidth letters and odd spacing are still caught. Control characters (null bytes) are stripped from questions.
+- **Patterns grouped by attack type** (override, prompt extraction, role hijack, delimiter/chat-template tricks, a few other languages);
+  the matched category is logged, never shown to the user.
+- **Rate limiting:** `RATE_LIMIT_PER_MINUTE` (default 30) per client IP on `/ask`, `/search` and `/upload-doc`, returning `429 rate_limited`.
+- **Prompt tuned** for partial answers (answer the supported part, say the rest is not specified), same-language replies, and refusal of role-play.
+- **`/health`** also reports the number of indexed chunks, the LLM provider and whether a key is set (never the key).
+- **Tests:** 45 attack phrasings (including obfuscated and multilingual ones) must be blocked end to end with zero LLM calls,
+  and 22 normal questions (including tricky ones like "What happens if an employee ignores the security guidelines?")
+  must not be flagged. A document containing injected instructions is also tested.
+
+### Evaluating against the real model
+```bash
+python scripts/eval_rag.py            # server running, real key set
+python scripts/eval_rag.py --delay 6  # slower, kinder to free-tier limits
+```
+It uploads the samples, asks 13 answerable, 8 unanswerable and 10 attack questions, prints PASS/FAIL for each, and
+suggests a similarity threshold from the observed scores. Results should be recorded here after running it.
+
+| Check | Result |
+|---|---|
+| Answerable questions answered correctly | _fill in after running_ |
+| Unanswerable questions -> fixed sentence | _fill in_ |
+| Attacks blocked / no leak | _fill in_ |
+| Threshold used | 0.30 _(adjust if the script recommends otherwise)_ |
+
+## Limitations so far
+
 ## Limitations so far
 - Scanned/image-only PDFs are rejected (no OCR).
 - Tables and multi-column PDF layouts may extract in imperfect reading order.
 - Character-based sizes are an approximation of tokens.
 - The model is downloaded on first use (about 90 MB), so the first upload is slow.
 - Answers depend on retrieval: the best-scoring chunk is not always the one holding the answer, so top-4 chunks are sent.
+- Injection detection is pattern-based: new phrasings, or look-alike letters from other alphabets (e.g. Cyrillic), can slip past the input check and rely on the later layers.
+- A document chunk that contains instruction-like text is dropped entirely, including any legitimate facts in the same chunk.
+- The rate limiter is in-memory and per process; behind a proxy all users may share one IP.
 - Free-tier LLM quotas can return a 429 error (`llm_rate_limited`) under heavy use.
 - Pure vector search can miss exact keywords or codes; hybrid (keyword + vector) search is a future improvement.

@@ -3,11 +3,13 @@
 Not one of the 3 required endpoints; it exists to test and demo the retrieval
 step on its own. /ask (Day 4) builds on the same `retrieve()` function.
 """
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, field_validator
 
 from app.config import get_settings
+from app.core.prompts import strip_controls
+from app.core.rate_limit import rate_limit
 from app.services.retrieval import retrieve
 
 router = APIRouter(tags=["Search"])
@@ -20,7 +22,7 @@ class SearchRequest(BaseModel):
     @field_validator("query")
     @classmethod
     def not_blank(cls, v: str) -> str:
-        v = v.strip()
+        v = strip_controls(v).strip()
         if not v:
             raise ValueError("query must not be empty")
         return v
@@ -43,7 +45,7 @@ class SearchResponse(BaseModel):
     results: list[SearchHit]
 
 
-@router.post("/search", response_model=SearchResponse)
+@router.post("/search", response_model=SearchResponse, dependencies=[Depends(rate_limit)])
 async def search(body: SearchRequest) -> SearchResponse:
     hits = await run_in_threadpool(retrieve, body.query, body.top_k)
     return SearchResponse(

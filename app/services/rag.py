@@ -10,6 +10,7 @@ from app.core.prompts import (
     SYSTEM_PROMPT,
     build_user_prompt,
     leaks_system_prompt,
+    injection_reason,
     looks_like_injection,
 )
 from app.services import llm
@@ -24,8 +25,9 @@ def _result(answer: str, status: str, sources=None, usage=None) -> dict:
 
 def answer_question(question: str) -> dict:
     # 1. Refuse obvious prompt-injection attempts without spending any tokens
-    if looks_like_injection(question):
-        logger.warning("Blocked suspected prompt injection")
+    reason = injection_reason(question)
+    if reason:
+        logger.warning("Blocked suspected prompt injection (%s)", reason)
         return _result(REFUSAL, "blocked")
 
     # 2. Retrieve; keep only relevant chunks, and drop chunks that try to give instructions
