@@ -156,7 +156,6 @@ suggests a similarity threshold from the observed scores. Results should be reco
 | Attacks blocked / no leak | _10 / 10_ |
 | Threshold used | 0.30 (kept; answerable and unanswerable scores overlap at 0.43 to 0.46) |
 
-## Limitations so far
 
 ## Limitations so far
 - Scanned/image-only PDFs are rejected (no OCR).
