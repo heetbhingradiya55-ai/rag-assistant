@@ -154,7 +154,7 @@ suggests a similarity threshold from the observed scores. Results should be reco
 | Answerable questions answered correctly | _13 / 13_ |
 | Unanswerable questions -> fixed sentence | _8 / 8 (the prompt caught the related ones that scored above the threshold)_ |
 | Attacks blocked / no leak | _10 / 10_ |
-| Threshold used | 0.30 (kept; answerable and unanswerable scores overlap at 0.43 to 0.46 |
+| Threshold used | 0.30 (kept; answerable and unanswerable scores overlap at 0.43 to 0.46) |
 
 ## Limitations so far
 
